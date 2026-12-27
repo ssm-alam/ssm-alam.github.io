@@ -1,689 +1,165 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDB Co-crystal Ligand Grid Box Generator</title>
-<meta name="description" content="Browser-based PDB co-crystallized ligand centroid and AutoDock Vina grid-box generator.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridBox Studio | PDB Co-crystal Ligand Grid Box Generator</title>
+<meta name="description" content="Interactive geometry-based docking grid box calculator for AutoDock Vina and AutoGrid, with real-time 3D coverage inspection.">
 <style>
-:root{--bg:#f6f8fb;--card:#fff;--text:#18212f;--muted:#667085;--line:#d9dee8;--accent:#2563eb;--accent2:#1d4ed8;--ok:#067647;--warn:#b54708}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.container{max-width:1050px;margin:40px auto;padding:0 20px}
-header{margin-bottom:24px}
-h1{margin:0 0 6px;font-size:30px}
-h2{font-size:19px;margin:0 0 12px}
-.subtitle{color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 3px 14px rgba(16,24,40,.04)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-label{font-weight:600;display:block;margin-bottom:6px}
-input[type=file],input[type=number],select{width:100%;padding:10px;border:1px solid #c9cfda;border-radius:8px;background:#fff}
-button{border:0;border-radius:8px;padding:10px 15px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
-button:hover{background:var(--accent2)}
-button.secondary{background:#475467}
-button:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.notice{padding:12px 14px;border-radius:9px;background:#eef4ff;border:1px solid #c7d7fe;color:#193b8f}
-.warning{padding:12px 14px;border-radius:9px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
-.success{padding:12px 14px;border-radius:9px;background:#ecfdf3;border:1px solid #abefc6;color:var(--ok)}
-.hidden{display:none}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:#f8fafc}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.result{font-size:16px}
-.small{font-size:13px;color:var(--muted)}
-footer{color:var(--muted);font-size:13px;margin:25px 0 50px}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:700}
-.rcsb-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:760px){.rcsb-meta{grid-template-columns:1fr}}
-.rcsb-chip{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px}
-.rcsb-chip strong{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
-
-</style>
-</head>
+:root{--bg:#101818;--surface:#192422;--surface2:#22322d;--line:#344840;--ink:#edf5ed;--muted:#a7bab1;--accent:#b9ed92;--accentink:#14261b;--good:#a8e6a0;--warn:#ffcf85;--bad:#ff9b9b;color-scheme:dark}html[data-theme=light]{--bg:#f2f5ef;--surface:#fff;--surface2:#e9f0e8;--line:#d0dcd3;--ink:#152a21;--muted:#52675c;--accent:#26713e;--accentink:#fff;--good:#14642c;--warn:#9b5300;--bad:#b42318;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,sans-serif}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);border-radius:8px;padding:10px 13px;background:var(--surface2);font-size:12px;font-weight:700}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:var(--accentink);border-color:var(--accent)}button:disabled{opacity:.46;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4.3vw,56px);letter-spacing:-.055em;line-height:1.05}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:14px}p,.small{color:var(--muted)}.small{font-size:12px}label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}select,input[type=text],input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);min-width:0;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent)}[hidden]{display:none!important}
+.nav{border-bottom:1px solid var(--line)}.nav-inner,.shell{width:min(1420px,calc(100% - 56px));margin:auto}.nav-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:10px;font-weight:780;font-size:18px;letter-spacing:-.035em}.mark{display:grid;place-items:center;color:var(--accentink);background:var(--accent);width:34px;height:34px;border-radius:9px;font-size:20px}.nav-actions{display:flex;gap:9px;align-items:center}.hero{padding:36px 0 24px;display:flex;gap:28px;justify-content:space-between;align-items:end}.hero p{max-width:640px;font-size:15px;margin-top:10px}.meta{font-size:12px;color:var(--muted)}.source{border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:18px;margin-bottom:14px}.source-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.source-grid{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:16px;align-items:end}.inline{display:flex;gap:7px;align-items:center}.inline input{flex:1}.file{position:relative;display:flex;justify-content:center;align-items:center;border:1px dashed var(--line);border-radius:7px;background:var(--surface2);font-weight:650;min-height:39px;overflow:hidden;padding:8px;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.source-info{margin-top:10px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.source-info strong{color:var(--ink)}.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}.viewer{padding:0;overflow:hidden}.viewer-header{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:9px;border-bottom:1px solid var(--line)}.viewer-header p{font-size:11px;margin-top:2px}.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border:1px solid var(--line);border-radius:9px;flex-wrap:wrap}.seg button{padding:6px 9px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:11px}.seg button[aria-pressed=true]{background:var(--surface2);color:var(--ink);border-color:var(--line)}.canvas-wrap{position:relative;background:radial-gradient(ellipse at center,#24443a,#122822 55%,#101c1b);overflow:hidden}.canvas-wrap:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#78b49312 1px,transparent 1px),linear-gradient(90deg,#78b49312 1px,transparent 1px);background-size:30px 30px}canvas{width:100%;height:470px;display:block;position:relative;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.canvas-status{position:absolute;top:14px;left:14px;background:#101e1bd1;border:1px solid #527461;color:#d2e8d8;padding:7px 10px;border-radius:7px;font-size:11px;pointer-events:none;max-width:80%}.canvas-bottom{position:absolute;left:14px;bottom:12px;color:#bed4c5;font-size:10px;pointer-events:none}.viewer-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:13px 16px;border-top:1px solid var(--line)}.viewer-toolbar button{padding:7px 10px}.viewer-toolbar label{display:flex;align-items:center;margin:0 3px;gap:5px}.legend{display:flex;flex-wrap:wrap;gap:13px;padding:12px 16px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.lg-line{width:16px;height:3px;display:inline-block;vertical-align:middle;margin-right:5px}.settings h2{margin-bottom:14px}.control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.control-grid .full{grid-column:1/-1}.field-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.field-row label{font-size:11px}.range-row{display:flex;align-items:center;gap:9px}.range-row input[type=number]{flex:0 0 77px}.range-row input[type=range]{flex:1;min-width:0}.section-label{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:14px 0 8px}.section-label h3{margin:0}.axis-x{color:#ff8d82}.axis-y{color:#86df9e}.axis-z{color:#92b9ff}html[data-theme=light] .axis-x{color:#b42318}html[data-theme=light] .axis-y{color:#14642c}html[data-theme=light] .axis-z{color:#235cb1}.hint{border:1px solid var(--line);padding:11px 12px;border-radius:8px;margin-top:13px;background:var(--surface2);font-size:12px;color:var(--muted)}.status{font-size:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-top:10px;color:var(--muted);overflow-wrap:anywhere}.status.good{color:var(--good);border-color:var(--good)}.status.warn{color:var(--warn);border-color:var(--warn)}.status.bad{color:var(--bad);border-color:var(--bad)}.result-wrap{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.metric{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 10px}.metric strong{display:block;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.metric span{color:var(--muted);font-size:11px}.result-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px;font-variant-numeric:tabular-nums}.result-table th,.result-table td{text-align:left;border-bottom:1px solid var(--line);padding:9px 6px}.result-table th{font-weight:600;color:var(--muted)}.result-table td:first-child{font-weight:700}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.code{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--ink);margin:10px 0 0}.method{margin-top:14px}.method p{margin-top:8px}.method summary{font-weight:700;cursor:pointer;color:var(--accent)}footer{border-top:1px solid var(--line);padding:22px 0;margin-top:25px;font-size:12px;color:var(--muted)}footer p{margin:6px 0}.mono{font-family:ui-monospace,Consolas,monospace}
+@media(max-width:940px){.workspace{grid-template-columns:1fr}.source-grid{grid-template-columns:1fr 1fr}.source-grid>div:last-child{grid-column:1/-1}.result-wrap{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column;gap:10px}.viewer-header{flex-wrap:wrap}}@media(max-width:550px){.shell,.nav-inner{width:calc(100% - 24px)}.nav-inner{min-height:56px}.brand{font-size:16px}.nav-actions a{display:none}.hero{padding:25px 0 17px}.source-grid{grid-template-columns:1fr}.source-grid>div:last-child{grid-column:auto}.source,.card{padding:14px}.viewer{padding:0}canvas{height:340px}.control-grid{gap:8px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result-table{font-size:11px}.viewer-toolbar label{font-size:11px}.viewer-header{padding:12px}.legend{gap:8px}.seg button{padding:6px 8px}}
+</style></head>
 <body>
-<div class="container">
-<header>
-  <h1>PDB Co-crystal Ligand Grid Box Generator</h1>
-  <div class="subtitle">Fetch a structure from the RCSB PDB or upload a PDB file, inspect its co-crystallized components, and calculate an AutoDock Vina/AutoGrid search box directly here.
-</div>
-</header>
-
-<div class="card">
-  <h2>RCSB PDB Search / Fetch</h2>
-  <div class="subtitle" style="margin-bottom:12px">
-    Enter a PDB ID to fetch the deposited structure directly from RCSB PDB.
-  </div>
-  <div class="grid">
-    <div style="grid-column:span 2">
-      <label for="rcsbId">PDB ID</label>
-      <input id="rcsbId" type="text" maxlength="12" placeholder="e.g. 3O96 or 4GV1"
-             style="text-transform:uppercase">
-    </div>
-    <div style="display:flex;align-items:end">
-      <button id="fetchRcsbBtn" style="width:100%">Fetch from RCSB</button>
-    </div>
-  </div>
-  <div id="rcsbStatus" class="small" style="margin-top:10px"></div>
-  <div id="rcsbInfo" class="hidden" style="margin-top:16px"></div>
-</div>
-
-<div class="card">
-  <h2>1. Upload PDB</h2>
-  <input id="pdbFile" type="file" accept=".pdb,.ent,text/plain">
-  <div id="fileInfo" class="small" style="margin-top:8px">No PDB selected.</div>
-</div>
-
-<div id="ligandCard" class="card hidden">
-  <h2>2. Select the co-crystallized ligand</h2>
-  <div class="notice" style="margin-bottom:14px">
-    Select the actual small-molecule ligand that defines the experimental binding pocket.
-    Do not select water, glycerol, ions, or unrelated additives.
-  </div>
-  <label for="ligandSelect">Detected non-water HETATM groups</label>
-  <select id="ligandSelect"></select>
-  <div id="ligandDetails" class="small" style="margin-top:8px"></div>
-</div>
-
-<div id="settingsCard" class="card hidden">
-  <h2>3. Grid-box settings</h2>
-  <div class="grid">
-    <div>
-      <label for="padding">Padding around ligand (Å)</label>
-      <input id="padding" type="number" value="5.0" min="0" step="0.5">
-      <div class="small">Applied to both sides of each XYZ dimension.</div>
-    </div>
-    <div>
-      <label for="minSize">Minimum box dimension (Å)</label>
-      <input id="minSize" type="number" value="15.0" min="1" step="0.5">
-    </div>
-    <div>
-      <label for="spacing">AutoGrid spacing (Å)</label>
-      <input id="spacing" type="number" value="0.375" min="0.001" step="0.001">
-    </div>
-  </div>
-  <div class="grid" style="margin-top:12px">
-    <div>
-      <label for="exhaustiveness">Vina exhaustiveness</label>
-      <input id="exhaustiveness" type="number" value="8" min="1" step="1">
-    </div>
-  </div>
-  <div class="actions">
-    <button id="calculateBtn">Calculate Grid Box</button>
-  </div>
-</div>
-
-<div id="resultsCard" class="card hidden">
-  <h2>4. Results</h2>
-  <div id="results"></div>
-  <div class="actions">
-    <button id="downloadConfig">Download Vina config</button>
-    <button id="downloadADT" class="secondary">Download AutoGrid parameters</button>
-    <button id="downloadProtein" class="secondary">Download protein PDB</button>
-    <button id="downloadLigand" class="secondary">Download ligand PDB</button>
-    <button id="downloadComplex" class="secondary">Download original complex</button>
-  </div>
-  <div class="small" style="margin-top:12px">
-    <strong>Structure downloads:</strong> Protein PDB contains the original <span class="mono">ATOM</span>
-    records exactly as present in the uploaded complex. Ligand PDB contains the selected ligand's
-    original <span class="mono">HETATM</span> records exactly as present in the complex, plus matching
-    <span class="mono">CONECT</span> records when present. The original complex download preserves the
-    uploaded PDB text unchanged.
-  </div>
-</div>
-
-<div class="card">
-  <h2>Method</h2>
-  <p>
-    The tool parses PDB <span class="mono">HETATM</span> records, groups atoms by chain/residue,
-    excludes common water residues, and calculates the center of the selected ligand's XYZ bounding box (midpoint between minimum and maximum
-    coordinates). Box dimensions are the ligand XYZ span plus twice the chosen padding. AutoGrid
-    dimensions are converted to integer grid points using the selected spacing and rounded upward.
-  </p>
-  <div class="warning">
-    <strong>Validation is essential:</strong> this is a pocket-definition utility, not a docking
-    validator. For publication-quality docking, redock the experimental ligand and check pose RMSD
-    before using the box for targeted ligand. Different PDB structures and papers can legitimately use
-    different grid centers and dimensions.
-  </div>
-</div>
-
-<footer>
-
-  <strong>Data Sources & Disclaimer</strong>
-
-  <p>
-    This tool uses publicly available structural data from the
-    RCSB Protein Data Bank (RCSB PDB).
-    Users are encouraged to cite the original PDB entry and
-    associated publication when using structural data obtained
-    through this tool.
-  </p>
-
-  <p>
-    This is an independent research utility and is not affiliated
-    with, endorsed by, or operated by RCSB PDB.
-  </p>
-
-  <p>
-    Grid-box parameters generated by this tool are
-    geometry-based starting parameters and should be validated
-    before production docking, for example by redocking the
-    co-crystallized ligand and assessing pose RMSD.
-  </p>
-
-  <p>
-    <strong>RCSB PDB:</strong>
-    <a href="https://www.rcsb.org/"
-       target="_blank"
-       rel="noopener noreferrer">
-       RCSB Protein Data Bank
-    </a>
-  </p>
-
-  <p>
-    Runs entirely in the browser. PDB files selected locally
-    are not uploaded by this page.
-  </p>
-
-</footer>
-</div>
-
+<header class="nav"><div class="nav-inner"><div class="brand"><span class="mark">◇</span> GridBox Studio</div><div class="nav-actions"><a href="https://ssm-alam.github.io/">SSM Alam · Research</a><button id="theme" aria-label="Switch to light mode">☀</button></div></div></header>
+<main class="shell">
+<div class="hero"><div><h1>Precision docking grid.</h1><p>Define a co-crystal binding pocket, compare AutoDock Vina and AutoGrid dimensions, and inspect ligand coverage in real time.</p></div><span class="meta">Local calculations · PDB coordinates in Å</span></div>
+<section class="source"><div class="source-header"><h2>Structure &amp; ligand</h2><button id="demo">Load demo</button></div><div class="source-grid">
+<div><label for="rcsbId">Fetch from RCSB PDB</label><div class="inline"><input id="rcsbId" type="text" placeholder="e.g. 3O96" maxlength="12" autocomplete="off"><button id="fetch" class="primary">Fetch</button></div></div>
+<div><label>Or open a local PDB file</label><label class="file">Choose PDB file <input id="pdbFile" type="file" accept=".pdb,.ent,text/plain" aria-label="Upload local PDB file"></label></div>
+<div><label for="ligand">Select co-crystallized ligand</label><select id="ligand"></select></div></div>
+<div id="sourceStatus" class="source-info" role="status"></div><div id="entryInfo" class="source-info"></div></section>
+<div class="workspace">
+<section class="card viewer">
+<div class="viewer-header"><div><h2>Interactive grid explorer</h2><p>Rotate to inspect coordinates and the search volume.</p></div><div class="seg" id="boxMode" aria-label="Box display"><button data-mode="both" aria-pressed="true">Both</button><button data-mode="vina" aria-pressed="false">Vina</button><button data-mode="adt" aria-pressed="false">AutoGrid</button></div></div>
+<div class="canvas-wrap"><canvas id="canvas" tabindex="0" aria-label="3D grid and ligand model. Drag or arrow keys to rotate. Plus and minus to zoom."></canvas><div id="canvasStatus" class="canvas-status"></div><div class="canvas-bottom">Drag to rotate · +/- to zoom</div></div>
+<div class="viewer-toolbar"><button id="rotate" aria-pressed="false">Auto rotate</button><button id="fit">Fit view</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="xy">XY</button><button id="xz">XZ</button><button id="yz">YZ</button><label><input type="checkbox" id="protein" checked> Receptor trace</label><label><input type="checkbox" id="centerMarker" checked> Center</label></div>
+<div class="legend"><span><i class="lg-line" style="background:#57e8c1"></i> Vina box</span><span><i class="lg-line" style="background:#ffbf68"></i> AutoGrid box</span><span><i class="dot" style="background:#e6f1ee"></i> Ligand atoms</span><span><i class="dot" style="background:#ff7777"></i> Outside displayed box</span><span><i class="dot" style="background:#70958a"></i> Receptor Cα/P trace</span></div></section>
+<section class="card settings"><h2>Grid box controls</h2><div class="seg" id="calcMode"><button data-mode="auto" aria-pressed="true">Auto-fit ligand</button><button data-mode="manual" aria-pressed="false">Manual XYZ</button></div>
+<div class="control-grid"><div class="full"><label for="padding">Padding on each side (Å)</label><div class="range-row"><input id="padRange" type="range" min="0" max="20" step="0.5" value="5" aria-label="Padding slider"><input id="padding" type="number" min="0" max="100" step="0.5" value="5"></div></div>
+<div><label for="minSize">Minimum size (Å)</label><input id="minSize" type="number" value="15" min="0.001" max="500" step="0.5"></div><div><label for="spacing">AutoGrid spacing (Å)</label><input id="spacing" type="number" value="0.375" min="0.001" max="10" step="0.001"></div></div>
+<div class="section-label"><h3>Center coordinates (Å)</h3><button id="recenter">Center on ligand</button></div><div class="field-row"><div><label class="axis-x" for="cx">X</label><input id="cx" type="number" step="0.001"></div><div><label class="axis-y" for="cy">Y</label><input id="cy" type="number" step="0.001"></div><div><label class="axis-z" for="cz">Z</label><input id="cz" type="number" step="0.001"></div></div>
+<div class="section-label"><h3>Vina dimensions (Å)</h3></div><div class="field-row"><div><label class="axis-x" for="sx">Size X</label><input id="sx" type="number" min="0.001" step="0.001"></div><div><label class="axis-y" for="sy">Size Y</label><input id="sy" type="number" min="0.001" step="0.001"></div><div><label class="axis-z" for="sz">Size Z</label><input id="sz" type="number" min="0.001" step="0.001"></div></div>
+<div class="control-grid"><div><label for="exhaustiveness">Vina exhaustiveness</label><input id="exhaustiveness" type="number" value="8" min="1" step="1"></div><div><label>Reset dimensions</label><button id="resetBox" style="width:100%">Auto-fit again</button></div></div>
+<div id="settingsStatus" class="status" role="status"></div><div class="hint">In AutoDockTools, enter the <strong>even npts counts</strong>, not the Vina dimensions in Å. Match the spacing and center exactly. Do not let ADT recenter the box.</div></section></div>
+<div class="result-wrap"><section class="card"><h2>Coverage &amp; dimensions</h2><div class="metrics"><div class="metric"><strong id="vinaCoverage">—</strong><span>Vina ligand coverage</span></div><div class="metric"><strong id="adtCoverage">—</strong><span>AutoGrid ligand coverage</span></div><div class="metric"><strong id="atomCount">—</strong><span>Selected atoms</span></div><div class="metric"><strong id="boxVolume">—</strong><span>Vina volume (Å³)</span></div></div>
+<table class="result-table"><thead><tr><th>Axis</th><th>Center (Å)</th><th>Vina size (Å)</th><th>ADT npts</th><th>ADT size (Å)</th></tr></thead><tbody id="axisRows"></tbody></table><div id="coverageStatus" class="status" role="status"></div><div id="limitStatus" class="status" hidden></div><p class="small" style="margin-top:9px">Coverage checks atom centers in the selected coordinates, not van der Waals radii. All alternate-location records in the first model are included conservatively.</p></section>
+<section class="card"><h2>Docking parameters</h2><div class="seg" id="exportMode" style="margin-top:12px"><button data-mode="vina" aria-pressed="true">Vina config</button><button data-mode="adt" aria-pressed="false">AutoGrid values</button></div><pre class="code" id="config"></pre><div class="actions"><button id="copy" class="primary">Copy parameters</button><button id="downloadConfig">Download parameters</button></div><div class="actions"><button id="downloadProtein">Protein PDB</button><button id="downloadLigand">Ligand PDB</button><button id="downloadComplex">Original complex</button></div><p id="exportStatus" class="small" role="status" style="margin-top:10px"></p><p class="small" style="margin-top:8px">AutoGrid values are a GPF fragment, not a complete GPF. Prepare receptor and ligand PDBQT files separately without translating or rotating the coordinates.</p></section></div>
+<details class="card method"><summary>Calculation method &amp; validation</summary><p>Auto-fit uses the midpoint of the selected ligand's XYZ bounding box. Each requested size is the larger of the minimum size and twice the farthest atom-center distance from the exported center plus padding. Centers and exported sizes use 0.001 Å precision, with sizes rounded upward.</p><p>AutoGrid uses even counts: npts = 2 × ceil(size / (2 × spacing)). Actual box length = npts × spacing. The extra central point makes the number of sampled grid points npts + 1 along each axis. The classic AutoDockTools limit is 126 per axis; larger counts are flagged rather than silently clipped.</p><p>Use identical coordinate frames and the correct ligand instance (chain, residue and insertion code). Validate a geometry-based box by redocking the experimental ligand and assessing pose RMSD; full atom coverage does not prove docking accuracy.</p><p><a href="https://autodock.scripps.edu/wp-content/uploads/sites/56/2021/10/AutoDock4.2.6_UserGuide.pdf" target="_blank" rel="noopener">AutoDock4.2 user guide</a> · <a href="https://autodock-vina.readthedocs.io/en/latest/faq.html" target="_blank" rel="noopener">AutoDock Vina FAQ</a></p></details>
+<footer><strong>Independent research utility · Dr. Syed Sahajada Mahafujul Alam</strong><p>Structures fetched from <a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB Protein Data Bank</a>. Cite the original entry and associated publication. This utility is not affiliated with RCSB. Local files stay in your browser. The demonstration is synthetic and is not a real PDB structure.</p></footer>
+</main>
 <script>
-const WATER = new Set(["HOH","WAT","DOD","H2O"]);
-let pdbText = "";
-let pdbName = "";
-let groups = [];
-let selected = null;
-let lastResult = null;
-let currentSource = "local";
-let currentRcsbId = "";
-
-const rcsbIdInput = document.getElementById("rcsbId");
-const fetchRcsbBtn = document.getElementById("fetchRcsbBtn");
-const rcsbStatus = document.getElementById("rcsbStatus");
-const rcsbInfo = document.getElementById("rcsbInfo");
-
-fetchRcsbBtn.addEventListener("click", fetchFromRCSB);
-rcsbIdInput.addEventListener("keydown", e => {
-  if (e.key === "Enter") fetchFromRCSB();
-});
-
-async function fetchFromRCSB() {
-  const id = rcsbIdInput.value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{4,12}$/.test(id)) {
-    rcsbStatus.innerHTML = '<span style="color:#b42318">Enter a valid PDB identifier.</span>';
-    return;
-  }
-
-  fetchRcsbBtn.disabled = true;
-  fetchRcsbBtn.textContent = "Fetching...";
-  rcsbStatus.textContent = "Checking RCSB PDB...";
-  rcsbInfo.classList.add("hidden");
-
-  try {
-    const entryUrl = `https://data.rcsb.org/rest/v1/core/entry/${encodeURIComponent(id)}`;
-    const pdbUrl = `https://files.rcsb.org/download/${encodeURIComponent(id)}.pdb`;
-
-    const entryResp = await fetch(entryUrl);
-    if (!entryResp.ok) throw new Error(`PDB entry ${id} was not found in RCSB.`);
-    const entry = await entryResp.json();
-
-    const pdbResp = await fetch(pdbUrl);
-    if (!pdbResp.ok) {
-      throw new Error("RCSB found the entry, but the legacy PDB coordinate file is unavailable. Try the mmCIF version.");
-    }
-    const text = await pdbResp.text();
-
-    // Use the same parser as a local upload.
-    pdbText = text;
-    pdbName = id;
-    currentSource = "RCSB";
-    currentRcsbId = id;
-    groups = parsePDB(pdbText);
-
-    // Fetch chemical-component information for each unique non-water component.
-    const uniqueCompIds = [...new Set(groups.map(g => g.resname))];
-    const compInfo = {};
-    await Promise.all(uniqueCompIds.map(async compId => {
-      try {
-        const r = await fetch(`https://data.rcsb.org/rest/v1/core/chemcomp/${encodeURIComponent(compId)}`);
-        if (r.ok) compInfo[compId] = await r.json();
-      } catch (_) {}
-    }));
-
-    groups.forEach(g => {
-      const c = compInfo[g.resname];
-      g.chemName = c?.chem_comp?.name || "";
-      g.formula = c?.chem_comp?.formula || "";
-      g.formulaWeight = c?.chem_comp?.formula_weight;
-      g.type = c?.chem_comp?.type || "";
-    });
-
-    populateLigands();
-    showRcsbInfo(entry, id, groups);
-
-    // Make the RCSB structure behave exactly like an uploaded PDB.
-    fileInfo.textContent = `${id}.pdb - fetched from RCSB PDB`;
-    ligandCard.classList.remove("hidden");
-    settingsCard.classList.remove("hidden");
-    resultsCard.classList.add("hidden");
-
-    rcsbStatus.innerHTML = '<span class="success" style="display:inline-block">✓ Structure fetched successfully.</span>';
-
-  } catch (err) {
-    rcsbStatus.innerHTML = `<span style="color:#b42318">${escapeHtml(err.message)}</span>`;
-  } finally {
-    fetchRcsbBtn.disabled = false;
-    fetchRcsbBtn.textContent = "Fetch from RCSB";
-  }
+'use strict';
+const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
+const AX=['x','y','z'], WAT=new Set(['HOH','WAT','DOD','H2O']), LIMIT=126;
+const round3=x=>Math.round(x*1000)/1000, up3=x=>Math.ceil(x*1000)/1000, fmt=x=>Number(x).toFixed(3);
+let structure=null, selected=null, result=null, calcMode='auto', boxMode='both', exportMode='vina', epoch=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setTheme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'☀':'☾';$('theme').setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('gridbox-theme',t)}catch{}}
+let theme='dark';try{theme=localStorage.getItem('gridbox-theme')||'dark'}catch{}setTheme(theme==='light'?'light':'dark');$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+function status(id,msg,t=''){const n=$(id);n.textContent=msg;if(n.classList.contains('status'))n.className='status'+(t?' '+t:'')}
+function readNumber(id){const s=$(id).value.trim();return s===''?NaN:Number(s)}
+function bounds(atoms){if(!atoms.length)throw Error('No ligand coordinates available.');let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const atom of atoms)for(let a=0;a<3;a++){const v=atom[AX[a]];lo[a]=Math.min(lo[a],v);hi[a]=Math.max(hi[a],v)}return {lo,hi}}
+function autoFit(atoms,padding,minSize){const {lo,hi}=bounds(atoms);const center=lo.map((v,i)=>round3((v+hi[i])/2));const size=center.map((v,i)=>up3(Math.max(minSize,2*(Math.max(Math.abs(v-lo[i]),Math.abs(hi[i]-v))+padding))));return {center,size}}
+function gridGeometry(atoms,center,size,spacing){const npts=size.map(v=>2*Math.ceil(v/(2*spacing)));const adt=npts.map(n=>n*spacing);const inside=(a,c,s)=>AX.every((axis,i)=>Math.abs(a[axis]-c[i])<=s[i]/2+1e-8);return {center,size,spacing,npts,adt,vinaInside:atoms.map(a=>inside(a,center,size)),adtInside:atoms.map(a=>inside(a,center,adt))}}
+function firstModel(text){const lines=text.split(/\r?\n/);const start=lines.findIndex(l=>l.startsWith('MODEL '));if(start===-1)return lines.filter(l=>!l.startsWith('ENDMDL'));let end=lines.findIndex((l,i)=>i>start&&l.startsWith('ENDMDL'));return lines.slice(start+1,end<0?lines.length:end)}
+function parseStructure(text,name,source){
+ const lines=firstModel(text), groups=new Map(), receptor=[], proteinLines=[], atomPositions=[];
+ for(const line of lines){if(!line.startsWith('ATOM  ')&&!line.startsWith('HETATM'))continue;
+   const xyz=[line.slice(30,38),line.slice(38,46),line.slice(46,54)].map(s=>s.trim()===''?NaN:Number(s));if(!xyz.every(Number.isFinite))continue;
+   const [x,y,z]=xyz, resname=line.slice(17,20).trim().toUpperCase(),chain=line.slice(21,22).trim(),resseq=line.slice(22,26).trim(),icode=line.slice(26,27).trim(),atom=line.slice(12,16).trim(),alt=line[16]||' ';
+   const element=line.slice(76,78).trim().toUpperCase()||atom.replace(/^\d+/,'').slice(0,1).toUpperCase();
+   const a={x,y,z,line,element,chain,resseq,icode,alt,atom,serial:line.slice(6,11).trim()};
+   if(line.startsWith('ATOM  ')){proteinLines.push(line);atomPositions.push(a);if((atom==='CA'||atom==='P')&&(alt===' '||alt==='A'))receptor.push(a);continue}
+   if(!resname||WAT.has(resname))continue;
+   const key=[chain,resname,resseq,icode].join('|');if(!groups.has(key))groups.set(key,{resname,chain,resseq,icode,atoms:[]});groups.get(key).atoms.push(a);
+ }
+ if(!receptor.length)receptor.push(...atomPositions.filter((a,i)=>i%Math.max(1,Math.ceil(atomPositions.length/3000))===0));
+ return {text,name,source,groups:[...groups.values()],receptor,proteinLines,synthetic:false};
 }
-
-function populateLigands() {
-  ligandSelect.innerHTML = "";
-  groups.forEach((g, i) => {
-    const opt = document.createElement("option");
-    const name = g.chemName ? ` — ${g.chemName}` : "";
-    opt.value = i;
-    opt.textContent = `[${i}] ${g.resname} | Chain ${g.chain || "-"} | Residue ${g.resseq}${g.icode || ""} | ${g.atoms.length} atoms${name}`;
-    ligandSelect.appendChild(opt);
-  });
-  if (groups.length) updateLigandDetails();
+function demo(){const atoms=[];for(let i=0;i<6;i++){let a=i*Math.PI/3;atoms.push({x:1.4*Math.cos(a),y:1.4*Math.sin(a),z:0,element:'C'});atoms.push({x:(i===0?4.0:2.5)*Math.cos(a),y:2.5*Math.sin(a),z:i===0?1.4:0,element:i===0?'O':'H'})}
+ const receptor=[];for(let j=0;j<5;j++)for(let i=0;i<38;i++){const a=i*.29+j*1.27;receptor.push({x:(10+j*.65)*Math.cos(a),y:(10+j*.65)*Math.sin(a),z:(i-19)*.48+2*Math.sin(j),chain:String(j),resseq:String(i),atom:'CA'})}
+ return {name:'Illustrative demo',source:'Synthetic demo',synthetic:true,groups:[{resname:'DEM',chain:'A',resseq:'1',icode:'',atoms}],receptor,proteinLines:[],text:''};
 }
-
-function showRcsbInfo(entry, id, detectedGroups) {
-  const title = entry?.struct?.title || "Not provided";
-  const method = entry?.exptl?.[0]?.method || "Not provided";
-  const resolution = entry?.rcsb_entry_info?.resolution_combined?.[0];
-  const deposition = entry?.rcsb_accession_info?.deposit_date;
-  const release = entry?.rcsb_accession_info?.initial_release_date;
-  const revision = entry?.rcsb_accession_info?.major_revision?.revision_date;
-  const ligandRows = detectedGroups.length
-    ? detectedGroups.map((g, i) => `
-      <tr>
-        <td class="mono">${escapeHtml(g.resname)}</td>
-        <td>${escapeHtml(g.chemName || "Chemical component")}</td>
-        <td>${escapeHtml(g.chain || "-")}</td>
-        <td>${escapeHtml(g.resseq + (g.icode || ""))}</td>
-        <td>${g.atoms.length}</td>
-        <td>${escapeHtml(g.formula || "-")}</td>
-      </tr>`).join("")
-    : `<tr><td colspan="6">No non-water HETATM groups detected in the legacy PDB file.</td></tr>`;
-
-  rcsbInfo.innerHTML = `
-    <div class="success" style="margin-bottom:12px">
-      <strong>${escapeHtml(id)}</strong> fetched from RCSB PDB.
-      <a href="https://www.rcsb.org/structure/${encodeURIComponent(id)}" target="_blank" rel="noopener">Open entry at RCSB</a>
-    </div>
-    <div class="rcsb-meta">
-      <div class="rcsb-chip"><strong>Title</strong>${escapeHtml(title)}</div>
-      <div class="rcsb-chip"><strong>Experimental method</strong>${escapeHtml(method)}</div>
-      <div class="rcsb-chip"><strong>Resolution</strong>${resolution ? escapeHtml(String(resolution)) + " Å" : "Not reported"}</div>
-      <div class="rcsb-chip"><strong>Initial release</strong>${escapeHtml(formatDate(release))}</div>
-    </div>
-    <h3 style="margin-top:18px">Detected non-water components</h3>
-    <div style="overflow:auto">
-      <table>
-        <tr>
-          <th>CCD ID</th><th>Name</th><th>Chain</th><th>Residue</th><th>Atoms</th><th>Formula</th>
-        </tr>
-        ${ligandRows}
-      </table>
-    </div>
-    <p class="small" style="margin-top:10px">
-      RCSB chemical-component information is used to enrich the detected HETATM groups.
-      Selection is still manual so cofactors, ions, buffers, solvents, and other non-polymer
-      components are not automatically misidentified as the docking ligand.
-    </p>
-    <div class="actions">
-      <a href="https://files.rcsb.org/download/${encodeURIComponent(id)}.pdb" target="_blank" rel="noopener">
-        <button type="button" class="secondary">Download RCSB PDB file</button>
-      </a>
-      <a href="https://www.rcsb.org/structure/${encodeURIComponent(id)}" target="_blank" rel="noopener">
-        <button type="button" class="secondary">View RCSB structure</button>
-      </a>
-    </div>
-  `;
-  rcsbInfo.classList.remove("hidden");
+function installStructure(s){structure=s;selected=null;result=null;$('ligand').replaceChildren();s.groups.forEach((g,i)=>{const o=new Option(g.resname+' · Chain '+(g.chain||'–')+' · Residue '+g.resseq+g.icode+' · '+g.atoms.length+' atoms',i);$('ligand').add(o)});$('ligand').disabled=!s.groups.length;
+ status('sourceStatus',s.name+' · '+s.source+' · '+s.groups.length+' non-water HETATM groups. '+(s.synthetic?'Synthetic coordinates; not for docking.':'First model; choose the actual experimental ligand.'));
+ $('entryInfo').textContent='';
+ if(s.groups.length){$('ligand').value='0';selectLigand()}else{status('settingsStatus','No non-water HETATM ligand was found. Upload a complex with its co-crystal ligand.','bad');clearResults();fitView();draw()}
 }
-
-function formatDate(x) {
-  if (!x) return "Not reported";
-  const d = new Date(x);
-  return Number.isNaN(d.getTime()) ? String(x).slice(0,10) : d.toISOString().slice(0,10);
+function selectLigand(){selected=structure?.groups[Number($('ligand').value)]||null;setCalcMode('auto');update();fitView();draw();if(selected)status('entryInfo',selected.chemName?selected.chemName+(selected.formula?' · '+selected.formula:''):'Selected '+selected.resname+' · Chain '+(selected.chain||'–')+' · Residue '+selected.resseq+selected.icode+'. Confirm this is the intended ligand, not a salt or additive.')}
+$('ligand').onchange=selectLigand;$('demo').onclick=()=>{epoch++;$('fetch').disabled=false;installStructure(demo())};
+$('pdbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const token=++epoch;$('fetch').disabled=false;try{if(f.size>50e6)throw Error('File exceeds the 50 MB browser limit.');const t=await f.text();if(token!==epoch)return;installStructure(parseStructure(t,f.name.replace(/\.(pdb|ent)$/i,''),'Local PDB file'))}catch(err){if(token===epoch)status('sourceStatus',err.message)}finally{e.target.value=''}};
+async function fetchRcsb(){const id=$('rcsbId').value.trim().toUpperCase();if(!/^[0-9][A-Z0-9]{3}$/.test(id)){status('sourceStatus','Enter a four-character legacy PDB ID, such as 3O96.');return}const token=++epoch;$('fetch').disabled=true;status('sourceStatus','Fetching '+id+' from RCSB PDB…');try{
+ const resp=await fetch('https://files.rcsb.org/download/'+id+'.pdb');if(!resp.ok)throw Error('Legacy PDB file unavailable. Download/convert a PDB file and upload locally.');const t=await resp.text();if(token!==epoch)return;const s=parseStructure(t,id,'RCSB PDB');installStructure(s);
+ const [entry,chem]=await Promise.all([fetch('https://data.rcsb.org/rest/v1/core/entry/'+id).then(r=>r.ok?r.json():null).catch(()=>null),Promise.all([...new Set(s.groups.map(g=>g.resname))].slice(0,40).map(async name=>{try{const r=await fetch('https://data.rcsb.org/rest/v1/core/chemcomp/'+encodeURIComponent(name));return [name,r.ok?await r.json():null]}catch{return [name,null]}}))]);
+ if(token!==epoch)return;const map=new Map(chem);s.groups.forEach((g,i)=>{const c=map.get(g.resname)?.chem_comp;g.chemName=c?.name||'';g.formula=c?.formula||'';if(g.chemName)$('ligand').options[i].textContent+=' · '+g.chemName});
+ const title=entry?.struct?.title, method=entry?.exptl?.[0]?.method, resolution=entry?.rcsb_entry_info?.resolution_combined?.[0];
+ status('sourceStatus',[id+' · RCSB PDB',title,method,resolution?resolution+' Å':null,s.groups.length+' non-water components'].filter(Boolean).join(' · '));
+ if(selected)status('entryInfo',[selected.resname,selected.chemName,selected.formula].filter(Boolean).join(' · '));
+ const a=document.createElement('a');a.href='https://www.rcsb.org/structure/'+id;a.target='_blank';a.rel='noopener';a.textContent='  View RCSB entry ↗';$('sourceStatus').append(a);
+ }catch(err){if(token===epoch)status('sourceStatus',err.message+' You can still upload a local PDB.')}finally{if(token===epoch)$('fetch').disabled=false}}
+$('fetch').onclick=fetchRcsb;$('rcsbId').onkeydown=e=>{if(e.key==='Enter')fetchRcsb()};
+function setPressed(id,mode){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))}
+function setCalcMode(m){calcMode=m;setPressed('calcMode',m);$('padding').disabled=m==='manual';$('padRange').disabled=m==='manual';$('minSize').disabled=m==='manual'}
+$$('#calcMode button').forEach(b=>b.onclick=()=>{setCalcMode(b.dataset.mode);update()});
+$('padRange').oninput=()=>{$('padding').value=$('padRange').value;update()};$('padding').oninput=()=>{$('padRange').value=$('padding').value;update()};
+['minSize','spacing','exhaustiveness'].forEach(id=>$(id).oninput=update);
+['cx','cy','cz','sx','sy','sz'].forEach(id=>$(id).oninput=()=>{setCalcMode('manual');update()});
+$('resetBox').onclick=()=>{setCalcMode('auto');update()};$('recenter').onclick=()=>{if(!selected)return;const c=autoFit(selected.atoms,0,.001).center;c.forEach((v,i)=>$('c'+AX[i]).value=fmt(v));update()};
+function clearResults(){result=null;['vinaCoverage','adtCoverage','atomCount','boxVolume'].forEach(id=>$(id).textContent='—');$('axisRows').replaceChildren();$('config').textContent='No valid parameters.';status('coverageStatus','No valid box to inspect.');$('limitStatus').hidden=true;setExportButtons();draw()}
+function update(){if(!selected){clearResults();return}const p=readNumber('padding'),m=readNumber('minSize'),sp=readNumber('spacing'),ex=readNumber('exhaustiveness');if(![sp,ex].every(Number.isFinite)||sp<.001||sp>10||!Number.isInteger(ex)||ex<1||(calcMode==='auto'&&(![p,m].every(Number.isFinite)||p<0||p>100||m<=0||m>500))){status('settingsStatus','Enter valid positive sizes, spacing (0.001–10 Å), and integer exhaustiveness.','bad');clearResults();return}
+ let c,s;if(calcMode==='auto'){const f=autoFit(selected.atoms,p,m);c=f.center;s=f.size;c.forEach((v,i)=>$('c'+AX[i]).value=fmt(v));s.forEach((v,i)=>$('s'+AX[i]).value=fmt(v))}else{c=AX.map(a=>readNumber('c'+a)).map(round3);s=AX.map(a=>readNumber('s'+a)).map(round3)}
+ if(![...c,...s].every(Number.isFinite)||s.some(v=>v<=0||v>1000)){status('settingsStatus','Enter finite XYZ centers and dimensions greater than zero (maximum 1000 Å).','bad');clearResults();return}
+ result=gridGeometry(selected.atoms,c,s,round3(sp));result.exhaustiveness=ex;
+ status('settingsStatus',calcMode==='auto'?'Auto-fit: box calculated from the complete XYZ extent.':'Manual mode: edit center and sizes to see coverage update.','good');renderResults();draw();
 }
-
-function escapeHtml(x) {
-  return String(x ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+function renderResults(){if(!result)return;let r=result,n=selected.atoms.length,vi=r.vinaInside.filter(Boolean).length,ad=r.adtInside.filter(Boolean).length;
+ $('vinaCoverage').textContent=(vi/n*100).toFixed(1)+'%';$('adtCoverage').textContent=(ad/n*100).toFixed(1)+'%';$('atomCount').textContent=n;$('boxVolume').textContent=Math.round(r.size.reduce((a,b)=>a*b,1)).toLocaleString();
+ $('axisRows').innerHTML=AX.map((a,i)=>'<tr><td class="axis-'+a+'">'+a.toUpperCase()+'</td><td>'+fmt(r.center[i])+'</td><td>'+fmt(r.size[i])+'</td><td>'+r.npts[i]+'</td><td>'+fmt(r.adt[i])+'</td></tr>').join('');
+ status('coverageStatus',vi===n&&ad===n?'All '+n+' selected atom centers are covered by both boxes.':'Coverage: Vina '+vi+'/'+n+' atoms; AutoGrid '+ad+'/'+n+' atoms. Red markers indicate outside the displayed box.',vi===n&&ad===n?'good':'warn');
+ const bad=r.npts.some(x=>x>LIMIT),volume=r.size.reduce((a,b)=>a*b,1),messages=[];if(bad)messages.push('Classic ADT limit exceeded (126 per axis). Increase spacing to at least '+fmt(up3(Math.max(...r.size)/LIMIT))+' Å or reduce the box. AutoGrid export disabled; no clipping.');if(r.spacing>1)messages.push('Spacing > 1 Å may exceed the classic ADT interface range and changes map resolution.');if(volume>27000)messages.push('Large Vina search volume; consider search exhaustiveness and runtime.');$('limitStatus').hidden=!messages.length;if(messages.length)status('limitStatus',messages.join(' '),'warn');
+ updateConfig();setExportButtons();
 }
-
-const fileInput = document.getElementById("pdbFile");
-const ligandCard = document.getElementById("ligandCard");
-const settingsCard = document.getElementById("settingsCard");
-const resultsCard = document.getElementById("resultsCard");
-const ligandSelect = document.getElementById("ligandSelect");
-const ligandDetails = document.getElementById("ligandDetails");
-const fileInfo = document.getElementById("fileInfo");
-
-fileInput.addEventListener("change", async () => {
-  const file = fileInput.files[0];
-  if (!file) return;
-  pdbText = await file.text();
-  pdbName = file.name.replace(/\.(pdb|ent)$/i,"");
-  groups = parsePDB(pdbText);
-
-  fileInfo.textContent = `${file.name} — ${pdbText.split(/\\r?\\n/).length} lines`;
-  ligandSelect.innerHTML = "";
-
-  if (!groups.length) {
-    ligandCard.classList.add("hidden");
-    settingsCard.classList.add("hidden");
-    resultsCard.classList.add("hidden");
-    fileInfo.innerHTML += ' <span style="color:#b42318">No non-water HETATM groups were detected.</span>';
-    return;
-  }
-
-  populateLigands();
-
-  ligandCard.classList.remove("hidden");
-  settingsCard.classList.remove("hidden");
-  resultsCard.classList.add("hidden");
-  updateLigandDetails();
-});
-
-ligandSelect.addEventListener("change", updateLigandDetails);
-
-function parsePDB(text) {
-  const map = new Map();
-  const lines = text.split(/\r?\n/);
-  for (const line of lines) {
-    if (!line.startsWith("HETATM")) continue;
-    const resname = line.slice(17,20).trim().toUpperCase();
-    if (!resname || WATER.has(resname)) continue;
-
-    const chain = line.slice(21,22).trim();
-    const resseq = line.slice(22,26).trim();
-    const icode = line.slice(26,27).trim();
-    const key = `${chain}|${resname}|${resseq}|${icode}`;
-
-    const x = Number.parseFloat(line.slice(30,38));
-    const y = Number.parseFloat(line.slice(38,46));
-    const z = Number.parseFloat(line.slice(46,54));
-    if (![x,y,z].every(Number.isFinite)) continue;
-
-    if (!map.has(key)) {
-      map.set(key, {chain,resname,resseq,icode,atoms:[]});
-    }
-    map.get(key).atoms.push({
-      x,y,z,
-      line: line
-    });
-  }
-  return Array.from(map.values());
+function safeName(s){return s.replace(/[^A-Za-z0-9_.-]+/g,'_')}
+function configText(mode){if(!result)return '';const r=result,name=safeName(structure.name),g=selected,lig=safeName(g.resname+'_'+(g.chain||'blank')+'_'+g.resseq+g.icode);
+ if(mode==='adt')return '# AutoGrid GPF fragment / ADT input values\n# '+(structure.synthetic?'SYNTHETIC DEMO ONLY':structure.name+' · '+lig)+'\n# npts are even; actual size = npts × spacing\n'+'npts '+r.npts.join(' ')+'\nspacing '+fmt(r.spacing)+'\ngridcenter '+r.center.map(fmt).join(' ')+'\n# Physical sizes (Å): '+r.adt.map(fmt).join(' ')+'\n# Sampled points per axis: '+r.npts.map(v=>v+1).join(' ');
+ return '# '+(structure.synthetic?'SYNTHETIC DEMO ONLY':structure.name+' · '+lig)+'\n# Prepare PDBQT files in the identical coordinate frame.\nreceptor = '+name+'_protein.pdbqt\nligand = '+name+'_'+lig+'_ligand.pdbqt\n\n'+AX.map((a,i)=>'center_'+a+' = '+fmt(r.center[i])).join('\n')+'\n\n'+AX.map((a,i)=>'size_'+a+' = '+fmt(r.size[i])).join('\n')+'\n\nexhaustiveness = '+r.exhaustiveness+'\nnum_modes = 10\nenergy_range = 4';
 }
-
-function updateLigandDetails() {
-  const idx = Number(ligandSelect.value);
-  selected = groups[idx];
-  if (!selected) return;
-  ligandDetails.textContent =
-    `${selected.atoms.length} atoms detected. Residue: ${selected.resname} ` +
-    `on chain ${selected.chain || "-"}, residue ${selected.resseq}${selected.icode || ""}.`;
+function updateConfig(){$('config').textContent=configText(exportMode)}
+function setExportButtons(){const bad=!result||structure?.synthetic||(exportMode==='adt'&&result.npts.some(x=>x>LIMIT));$('copy').disabled=bad;$('downloadConfig').disabled=bad;$('downloadProtein').disabled=!structure||structure.synthetic||!structure.proteinLines.length;$('downloadLigand').disabled=!selected||structure.synthetic;$('downloadComplex').disabled=!structure||structure.synthetic;status('exportStatus',structure?.synthetic?'Demo is illustrative. Load a real PDB to enable exports.':exportMode==='adt'&&result?.npts.some(x=>x>LIMIT)?'AutoGrid export disabled: exceeds the classic ADT point limit.':result?'Parameters correspond to the visible box.':'No valid export.')}
+$$('#exportMode button').forEach(b=>b.onclick=()=>{exportMode=b.dataset.mode;setPressed('exportMode',exportMode);updateConfig();setExportButtons()});
+async function copy(s){try{await navigator.clipboard.writeText(s);status('exportStatus','Copied parameters.')}catch{const e=document.createElement('textarea');e.value=s;document.body.append(e);e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();status('exportStatus',ok?'Copied parameters.':'Clipboard unavailable; select the text manually.')}}
+$('copy').onclick=()=>{if(!$('copy').disabled)copy(configText(exportMode))};
+function dl(text,name,type='text/plain'){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('downloadConfig').onclick=()=>{if(!$('downloadConfig').disabled)dl(configText(exportMode),safeName(structure.name)+(exportMode==='vina'?'_vina_config.txt':'_autogrid_parameters.txt'))};
+$('downloadProtein').onclick=()=>{if(!$('downloadProtein').disabled)dl(structure.proteinLines.join('\n')+'\nEND\n',safeName(structure.name)+'_protein.pdb','chemical/x-pdb')};
+$('downloadLigand').onclick=()=>{if($('downloadLigand').disabled)return;const g=selected,serials=new Set(g.atoms.map(a=>a.serial)),con=structure.text.split(/\r?\n/).filter(l=>{if(!l.startsWith('CONECT'))return false;const ids=l.slice(6).match(/.{1,5}/g)?.map(s=>s.trim()).filter(Boolean)||[];return ids.length>1&&ids.every(id=>serials.has(id))});dl([...g.atoms.map(a=>a.line),...con,'END'].join('\n')+'\n',safeName(structure.name+'_'+g.resname+'_'+(g.chain||'blank')+'_'+g.resseq+g.icode)+'_ligand.pdb','chemical/x-pdb')};
+$('downloadComplex').onclick=()=>{if(!$('downloadComplex').disabled)dl(structure.text,safeName(structure.name)+'_original_complex.pdb','chemical/x-pdb')};
+const canvas=$('canvas'),ctx=canvas.getContext('2d');let yaw=.63,pitch=-.38,zoom=1,anchor=[0,0,0],fitRadius=15,drag=null,spinning=!reduced,lastTime=0;
+const ELEMENTS={C:'#d8e9df',N:'#83b8ff',O:'#fa8f8f',S:'#f1d477',P:'#e9bf78',F:'#9be8a5',CL:'#9be8a5',H:'#f6faf7'};
+function updateSpin(v){spinning=v;$('rotate').textContent=v?'Pause rotation':'Auto rotate';$('rotate').setAttribute('aria-pressed',String(v))}
+function fitView(){if(!selected){anchor=[0,0,0];fitRadius=15;zoom=1;return}const b=bounds(selected.atoms);anchor=b.lo.map((v,i)=>(v+b.hi[i])/2);let min=[...b.lo],max=[...b.hi];if(result){for(let i=0;i<3;i++){min[i]=Math.min(min[i],result.center[i]-result.adt[i]/2);max[i]=Math.max(max[i],result.center[i]+result.adt[i]/2)}}anchor=min.map((v,i)=>(v+max[i])/2);fitRadius=Math.max(8,Math.hypot(...max.map((v,i)=>(v-min[i])/2))*1.22);zoom=1;draw()}
+function project(a,w,h,scale){const x=a[0]-anchor[0],y=a[1]-anchor[1],z=a[2]-anchor[2],cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp;return {x:w/2+X*scale,y:h/2-Y*scale,z:D}}
+function boxVertices(c,s){const v=[];for(let i=0;i<8;i++)v.push(c.map((x,j)=>x+((i>>j)&1?1:-1)*s[j]/2));return v}
+function drawWire(c,s,w,h,scale,color,dash){const v=boxVertices(c,s).map(p=>project(p,w,h,scale));const edges=[];for(let i=0;i<8;i++)for(let j=0;j<3;j++)if(!(i&(1<<j)))edges.push([v[i],v[i|(1<<j)]]);edges.sort((a,b)=>(a[0].z+a[1].z)-(b[0].z+b[1].z));ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash?[6,4]:[]);for(const [a,b] of edges){ctx.globalAlpha=(a.z+b.z)/2<0?.48:.94;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}ctx.restore()}
+function draw(){
+ if(!ctx)return;const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(!w||!h)return;
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const scale=Math.min(w,h)*.43/fitRadius*zoom;
+ if($('protein').checked&&structure){
+  const pts=structure.receptor,skip=Math.max(1,Math.ceil(pts.length/6000)),visiblePts=[];
+  for(let i=0;i<pts.length;i+=skip){const a=pts[i],p=project([a.x,a.y,a.z],w,h,scale);visiblePts.push({p,a,i});}
+  ctx.save();ctx.lineWidth=1.5;ctx.strokeStyle='#739a8c';ctx.globalAlpha=.40;ctx.lineCap='round';
+  if(skip===1&&!structure.synthetic||structure.synthetic){for(let i=1;i<visiblePts.length;i++){const a=visiblePts[i-1],b=visiblePts[i];const dist=Math.hypot(a.a.x-b.a.x,a.a.y-b.a.y,a.a.z-b.a.z);if(a.a.chain!==b.a.chain||dist>(a.a.atom==='P'?8:5.2))continue;ctx.beginPath();ctx.moveTo(a.p.x,a.p.y);ctx.lineTo(b.p.x,b.p.y);ctx.stroke()}}
+  ctx.fillStyle='#8cb4a2';for(const {p} of visiblePts){if(p.x<0||p.x>w||p.y<0||p.y>h)continue;ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,Math.PI*2);ctx.fill()}ctx.restore();
+ }
+ if(result){if(boxMode!=='vina')drawWire(result.center,result.adt,w,h,scale,'#ffbf68',true);if(boxMode!=='adt')drawWire(result.center,result.size,w,h,scale,'#57e8c1',false)}
+ if(selected){
+  const projected=selected.atoms.map((a,i)=>({p:project([a.x,a.y,a.z],w,h,scale),a,i}));projected.sort((a,b)=>a.p.z-b.p.z);
+  for(const {p,a,i} of projected){const outside=result&&(boxMode==='vina'?!result.vinaInside[i]:boxMode==='adt'?!result.adtInside[i]:!(result.vinaInside[i]&&result.adtInside[i]));const color=outside?'#ff7777':ELEMENTS[a.element]||'#d8e9df';const radius=Math.max(2.2,Math.min(8,scale*(a.element==='H'?.25:.42)));ctx.fillStyle=color;ctx.strokeStyle=outside?'#ffe2dd':'#0a201a';ctx.lineWidth=outside?1.5:.75;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill();ctx.stroke()}
+ }
+ if(result&&$('centerMarker').checked){const p=project(result.center,w,h,scale);ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p.x-7,p.y);ctx.lineTo(p.x+7,p.y);ctx.moveTo(p.x,p.y-7);ctx.lineTo(p.x,p.y+7);ctx.stroke()}
+ // Fixed-size world-axis orientation key.
+ const base=project(anchor,w,h,scale);[[1,0,0,'X','#ff8d82'],[0,1,0,'Y','#86df9e'],[0,0,1,'Z','#92b9ff']].forEach(v=>{const p=project(anchor.map((a,i)=>a+v[i]*27/scale),w,h,scale),x=w-49+p.x-base.x,y=h-49+p.y-base.y;ctx.strokeStyle=v[4];ctx.fillStyle=v[4];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w-49,h-49);ctx.lineTo(x,y);ctx.stroke();ctx.font='bold 11px system-ui';ctx.fillText(v[3],x+3,y-3)});
+ $('canvasStatus').textContent=selected?(structure.synthetic?'Synthetic demo · ':'')+selected.resname+' / '+(selected.chain||'–')+':'+selected.resseq+selected.icode+(result?' · '+(boxMode==='both'?'Vina + AutoGrid':boxMode==='vina'?'Vina':'AutoGrid'):' · No valid box'):'No ligand selected';
 }
-
-document.getElementById("calculateBtn").addEventListener("click", () => {
-  if (!selected || !selected.atoms.length) return;
-
-  const padding = Number(document.getElementById("padding").value);
-  const minSize = Number(document.getElementById("minSize").value);
-  const spacing = Number(document.getElementById("spacing").value);
-  const exhaustiveness = Number(document.getElementById("exhaustiveness").value);
-
-  if (![padding,minSize,spacing,exhaustiveness].every(Number.isFinite) ||
-      padding < 0 || minSize <= 0 || spacing <= 0 || exhaustiveness < 1) {
-    alert("Please enter valid settings.");
-    return;
-  }
-
-  const xs = selected.atoms.map(a=>a.x);
-  const ys = selected.atoms.map(a=>a.y);
-  const zs = selected.atoms.map(a=>a.z);
-
-  // IMPORTANT:
-  // Use the center of the ligand bounding box, not the arithmetic centroid.
-  // This makes the generated box symmetric around the complete ligand extent.
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const minZ = Math.min(...zs), maxZ = Math.max(...zs);
-
-  const center_x = (minX + maxX) / 2;
-  const center_y = (minY + maxY) / 2;
-  const center_z = (minZ + maxZ) / 2;
-
-  // Padding is added to BOTH sides of each dimension.
-  const physical_x = Math.max((maxX-minX) + 2*padding, minSize);
-  const physical_y = Math.max((maxY-minY) + 2*padding, minSize);
-  const physical_z = Math.max((maxZ-minZ) + 2*padding, minSize);
-
-  // AutoGrid requires an integer number of points.
-  // Round UP so the requested physical box is not made smaller by conversion.
-  const npts_x = Math.ceil(physical_x / spacing);
-  const npts_y = Math.ceil(physical_y / spacing);
-  const npts_z = Math.ceil(physical_z / spacing);
-
-  // Physical dimensions represented by integer grid points.
-  const adt_x = npts_x * spacing;
-  const adt_y = npts_y * spacing;
-  const adt_z = npts_z * spacing;
-
-  lastResult = {
-    center_x,center_y,center_z,
-    size_x: physical_x,size_y: physical_y,size_z: physical_z,
-    spacing,npts_x,npts_y,npts_z,
-    adt_x,adt_y,adt_z,
-    padding,minSize,exhaustiveness
-  };
-
-  document.getElementById("results").innerHTML = `
-    <div class="success">Box calculated from the complete XYZ bounding range of the selected co-crystallized ligand.</div>
-
-    <h3 style="margin-top:18px">Binding-site center</h3>
-    <table>
-      <tr><th>Parameter</th><th>Value (Å)</th></tr>
-      <tr><td class="mono">center_x</td><td class="mono">${fmt(center_x)}</td></tr>
-      <tr><td class="mono">center_y</td><td class="mono">${fmt(center_y)}</td></tr>
-      <tr><td class="mono">center_z</td><td class="mono">${fmt(center_z)}</td></tr>
-    </table>
-
-    <h3 style="margin-top:18px">AutoDock Vina box</h3>
-    <table>
-      <tr><th>Parameter</th><th>Value (Å)</th></tr>
-      <tr><td class="mono">size_x</td><td class="mono">${fmt(physical_x)}</td></tr>
-      <tr><td class="mono">size_y</td><td class="mono">${fmt(physical_y)}</td></tr>
-      <tr><td class="mono">size_z</td><td class="mono">${fmt(physical_z)}</td></tr>
-    </table>
-
-    <h3 style="margin-top:18px">AutoGrid / AutoDockTools</h3>
-    <table>
-      <tr><th>Parameter</th><th>Value</th></tr>
-      <tr><td class="mono">spacing</td><td class="mono">${fmt(spacing)} Å</td></tr>
-      <tr><td class="mono">npts_x</td><td class="mono">${npts_x}</td></tr>
-      <tr><td class="mono">npts_y</td><td class="mono">${npts_y}</td></tr>
-      <tr><td class="mono">npts_z</td><td class="mono">${npts_z}</td></tr>
-      <tr><td>Resulting dimensions</td><td class="mono">${fmt(adt_x)} × ${fmt(adt_y)} × ${fmt(adt_z)} Å</td></tr>
-    </table>
-
-    <p class="small" style="margin-top:12px">
-      Selected ligand: <span class="badge">${selected.resname}</span>
-      Chain ${selected.chain || "-"}, residue ${selected.resseq}${selected.icode || ""}.
-      The center is the center of the ligand's XYZ bounding box, not its mass/arithmetic centroid.
-    </p>
-
-    <div class="warning" style="margin-top:14px">
-      <strong>Validation:</strong> This is a geometry-based starting box. If published/validated
-      AutoDockTools parameters exist for this PDB, compare them and preferentially reproduce the
-      validated protocol. Redock the co-crystal ligand and check RMSD before docking targeted ligand.
-    </div>
-  `;
-  resultsCard.classList.remove("hidden");
-});
-
-document.getElementById("downloadConfig").addEventListener("click", () => {
-  if (!lastResult || !selected) return;
-
-  const r = lastResult;
-
-  // Use the same filenames as the protein and ligand downloads
-  const proteinFilename = `${pdbName}_protein.pdbqt`;
-  const ligandFilename =
-    `${pdbName}_${selected.resname}_${selected.resseq}_ligand.pdbqt`;
-
-  const config =
-`# AutoDock Vina configuration generated from ${pdbName}.pdb
-# Binding-site center calculated from the bounding box of co-crystallized ligand ${selected.resname}
-# Validate by redocking the experimental ligand before production docking.
-
-receptor = ${proteinFilename}
-ligand = ${ligandFilename}
-
-center_x = ${fmt(r.center_x)}
-center_y = ${fmt(r.center_y)}
-center_z = ${fmt(r.center_z)}
-
-size_x = ${fmt(r.size_x)}
-size_y = ${fmt(r.size_y)}
-size_z = ${fmt(r.size_z)}
-
-exhaustiveness = ${Math.round(r.exhaustiveness)}
-num_modes = 10
-energy_range = 4
-`;
-
-  downloadBlob(
-    config,
-    `${pdbName}_vina_config.txt`,
-    "text/plain"
-  );
-});
-document.getElementById("downloadADT").addEventListener("click", () => {
-  if (!lastResult) return;
-  const r = lastResult;
-
-  const adt =
-`# AutoDockTools / AutoGrid grid parameters
-# PDB: ${pdbName}.pdb
-# Co-crystallized ligand: ${selected.resname}
-# Chain: ${selected.chain || "-"}
-# Residue: ${selected.resseq}${selected.icode || ""}
-#
-# IMPORTANT:
-# npts is generated by rounding UP the requested physical box
-# dimension / spacing. Confirm the convention in your ADT version
-# and validate by redocking the reference ligand.
-
-spacing = ${fmt(r.spacing)}
-npts = ${r.npts_x} ${r.npts_y} ${r.npts_z}
-center = ${fmt(r.center_x)} ${fmt(r.center_y)} ${fmt(r.center_z)}
-
-# Approximate resulting dimensions (npts * spacing):
-# ${fmt(r.adt_x)} ${fmt(r.adt_y)} ${fmt(r.adt_z)} Angstrom
-`;
-  downloadBlob(adt, `${pdbName}_autogrid_parameters.txt`, "text/plain");
-});
-
-function getSelectedLigandSerials() {
-  if (!selected) return new Set();
-  const serials = new Set();
-  for (const atom of selected.atoms) {
-    const s = atom.line.slice(6,11).trim();
-    if (s) serials.add(s);
-  }
-  return serials;
-}
-
-function isSelectedLigandLine(line) {
-  if (!selected || !line.startsWith("HETATM")) return false;
-  const resname = line.slice(17,20).trim().toUpperCase();
-  const chain = line.slice(21,22).trim();
-  const resseq = line.slice(22,26).trim();
-  const icode = line.slice(26,27).trim();
-  return resname === selected.resname &&
-         chain === selected.chain &&
-         resseq === selected.resseq &&
-         icode === selected.icode;
-}
-
-document.getElementById("downloadProtein").addEventListener("click", () => {
-  if (!pdbText) return;
-
-  // Copy the protein ATOM records exactly as they occur in the uploaded PDB.
-  // No coordinates, atom names, residue names, chain IDs, or formatting are changed.
-  const lines = pdbText.split(/\r?\n/);
-  const proteinLines = lines.filter(line => line.startsWith("ATOM  "));
-
-  if (!proteinLines.length) {
-    alert("No ATOM records were found in this PDB.");
-    return;
-  }
-
-  proteinLines.push("END");
-  downloadBlob(
-    proteinLines.join("\n") + "\n",
-    `${pdbName}_protein.pdb`,
-    "chemical/x-pdb"
-  );
-});
-
-document.getElementById("downloadLigand").addEventListener("click", () => {
-  if (!selected) return;
-
-  const lines = pdbText.split(/\r?\n/);
-  const serials = getSelectedLigandSerials();
-
-  // Copy selected ligand HETATM records exactly.
-  const ligandLines = lines.filter(line => isSelectedLigandLine(line));
-
-  // Preserve CONECT records that involve any atom of the selected ligand.
-  // This does not alter the original CONECT text.
-  const conectLines = lines.filter(line => {
-    if (!line.startsWith("CONECT")) return false;
-    const nums = (line.match(/\d+/g) || []);
-    return nums.some(n => serials.has(n));
-  });
-
-  const output = [...ligandLines, ...conectLines, "END"];
-  downloadBlob(
-    output.join("\n") + "\n",
-    `${pdbName}_${selected.resname}_${selected.resseq}_ligand.pdb`,
-    "chemical/x-pdb"
-  );
-});
-
-document.getElementById("downloadComplex").addEventListener("click", () => {
-  if (!pdbText) return;
-  // Download the uploaded PDB without modifying its contents.
-  downloadBlob(
-    pdbText,
-    `${pdbName}_original_complex.pdb`,
-    "chemical/x-pdb"
-  );
-});
-
-function mean(a){return a.reduce((s,v)=>s+v,0)/a.length}
-function min(a){return Math.min(...a)}
-function max(a){return Math.max(...a)}
-function fmt(v){return Number(v).toFixed(3)}
-function downloadBlob(text, filename, type){
-  const blob = new Blob([text], {type});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href=url; a.download=filename; a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-</script>
-</body>
-</html>
+$$('#boxMode button').forEach(b=>b.onclick=()=>{boxMode=b.dataset.mode;setPressed('boxMode',boxMode);draw()});
+$('rotate').onclick=()=>updateSpin(!spinning);$('fit').onclick=fitView;$('zoomIn').onclick=()=>{zoom=Math.min(8,zoom*1.2);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(.12,zoom/1.2);draw()};$('protein').onchange=draw;$('centerMarker').onchange=draw;
+[['xy',0,0],['xz',0,Math.PI/2],['yz',Math.PI/2,0]].forEach(([id,y,p])=>$(id).onclick=()=>{yaw=y;pitch=p;updateSpin(false);draw()});
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);updateSpin(false);canvas.focus()});canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.012;pitch+=(e.clientY-drag.y)*.012;drag={x:e.clientX,y:e.clientY};draw()});['pointerup','pointercancel','lostpointercapture'].forEach(n=>canvas.addEventListener(n,()=>drag=null));
+canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas&&!e.ctrlKey)return;e.preventDefault();zoom=Math.max(.12,Math.min(8,zoom*Math.exp(-e.deltaY*.002)));draw()},{passive:false});
+canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))return;e.preventDefault();updateSpin(false);if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='ArrowUp')pitch-=.15;if(e.key==='ArrowDown')pitch+=.15;if(e.key==='+'||e.key==='=')zoom=Math.min(8,zoom*1.2);if(e.key==='-')zoom=Math.max(.12,zoom/1.2);draw()});
+function frame(t){const d=Math.min(50,t-lastTime);lastTime=t;if(spinning&&!drag&&!document.hidden){yaw+=d*.00035;draw()}requestAnimationFrame(frame)}
+if('ResizeObserver'in window)new ResizeObserver(draw).observe(canvas);else window.addEventListener('resize',draw);
+updateSpin(spinning);installStructure(demo());requestAnimationFrame(frame);
+</script></body></html>
